@@ -2,8 +2,6 @@ package main.langchaingemini.tool;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.ToolSpecification;
-import dev.langchain4j.agent.tool.ToolSpecifications;
 import io.micrometer.observation.annotation.Observed;
 import org.springframework.stereotype.Component;
 

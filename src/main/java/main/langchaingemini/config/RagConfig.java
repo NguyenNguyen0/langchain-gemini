@@ -3,18 +3,24 @@ package main.langchaingemini.config;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
-import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
+import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.pgvector.PgVectorEmbeddingStore;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @RequiredArgsConstructor
 public class RagConfig {
+
+    @Value("${langchain4j.google-ai-gemini.embedding-model.output-dimensionality:768}")
+    private int outputDimension;
+    private final EmbeddingModel googleAiEmbeddingModel;
+
     @Bean
     public EmbeddingStore<TextSegment> embeddingStore() {
         return PgVectorEmbeddingStore
@@ -25,19 +31,20 @@ public class RagConfig {
                 .user("postgres")
                 .password("root")
                 .table("langchain_store")
+                .dropTableFirst(false)
                 .createTable(true)
-                .dimension(768)
+                .dimension(outputDimension)
                 .build();
     }
 
     @Bean
-    public ContentRetriever contentRetriever(GoogleAiEmbeddingModel googleAiEmbeddingModel, EmbeddingStore<TextSegment> embeddingStore) {
+    public ContentRetriever contentRetriever(EmbeddingStore<TextSegment> embeddingStore, EmbeddingModel embeddingModel) {
         return EmbeddingStoreContentRetriever
                 .builder()
                 .embeddingStore(embeddingStore)
-                .embeddingModel(googleAiEmbeddingModel)
+                .embeddingModel(embeddingModel)
                 .maxResults(5)
-                .minScore(0.5)
+                .minScore(0.7)
                 .build();
     }
 

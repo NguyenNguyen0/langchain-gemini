@@ -9,11 +9,9 @@ import dev.langchain4j.data.document.parser.apache.tika.ApacheTikaDocumentParser
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -45,7 +43,8 @@ public class DocumentLoader implements CommandLineRunner {
         }
 
         DocumentParser documentParser = new ApacheTikaDocumentParser();
-        DocumentSplitter splitter = DocumentSplitters.recursive(600, 100);
+        DocumentSplitter splitter = DocumentSplitters.recursive(1000, 300);
+        
 
         try (Stream<Path> paths = Files.walk(docsPath)) {
             paths.filter(Files::isRegularFile)
