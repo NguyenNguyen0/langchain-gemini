@@ -12,6 +12,7 @@ import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import lombok.RequiredArgsConstructor;
+import main.langchaingemini.service.DocumentService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -26,11 +27,12 @@ import java.util.stream.Stream;
 public class DocumentLoader implements CommandLineRunner {
 
     private final EmbeddingStore<TextSegment> embeddingStore;
+    private final DocumentService documentService;
     private final GoogleAiEmbeddingModel embeddingModel;
 
     @Override
     public void run(String... args) throws Exception {
-        if (true) {
+        if (!documentService.listFiles().isEmpty()) {
             System.out.println("Document already loaded.");
             return;
         }
@@ -44,7 +46,7 @@ public class DocumentLoader implements CommandLineRunner {
 
         DocumentParser documentParser = new ApacheTikaDocumentParser();
         DocumentSplitter splitter = DocumentSplitters.recursive(1000, 300);
-        
+
 
         try (Stream<Path> paths = Files.walk(docsPath)) {
             paths.filter(Files::isRegularFile)

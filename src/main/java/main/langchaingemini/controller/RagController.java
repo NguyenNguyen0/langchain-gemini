@@ -3,7 +3,6 @@ package main.langchaingemini.controller;
 import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.query.Query;
-import dev.langchain4j.service.TokenStream;
 import lombok.RequiredArgsConstructor;
 import main.langchaingemini.service.GeminiService;
 import org.springframework.http.MediaType;
@@ -29,8 +28,8 @@ public class RagController {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @CrossOrigin(origins = "*", allowedHeaders = "*", exposedHeaders = "*")
     public Flux<String> stream(@RequestParam(defaultValue = "dịch vụ của khách sạn aurora") String message,
-                              @RequestParam(required = false, defaultValue = "1") String chatId
-                              ) {
+                               @RequestParam(required = false, defaultValue = "1") String chatId
+    ) {
 
         return geminiRagService.stream(chatId, message)
                 .map(chunk -> {
@@ -52,5 +51,5 @@ public class RagController {
         List<Content> contents = contentRetriever.retrieve(Query.from(message));
         return contents.toString();
     }
- }
+}
 

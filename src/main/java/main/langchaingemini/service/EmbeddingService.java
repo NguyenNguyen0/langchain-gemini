@@ -30,16 +30,15 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class EmbeddingService {
-    private final EmbeddingStore<TextSegment> embeddingStore;
-    private final EmbeddingModel embeddingModel;
-    private final DocumentParser documentParser = new ApacheTikaDocumentParser();
-    private final DocumentSplitter documentSplitter = DocumentSplitters.recursive(1000, 200);
-
     private static final String METADATA_DOCUMENT_ID = "documentId";
     private static final String METADATA_FILENAME = "filename";
     private static final String METADATA_FILE_TYPE = "fileType";
     private static final String METADATA_CHUNK_INDEX = "chunkIndex";
     private static final String METADATA_TOTAL_CHUNKS = "totalChunks";
+    private final EmbeddingStore<TextSegment> embeddingStore;
+    private final EmbeddingModel embeddingModel;
+    private final DocumentParser documentParser = new ApacheTikaDocumentParser();
+    private final DocumentSplitter documentSplitter = DocumentSplitters.recursive(1000, 200);
 
     /**
      * Xóa embeddings của file khỏi vector store

@@ -27,19 +27,19 @@ public class DocumentService {
                 .fileType(file.getContentType())
                 .size(file.getSize())
                 .build();
-        
+
         // Tạo DocumentContent với file data
         DocumentContent content = DocumentContent.builder()
                 .document(metadata)
                 .content(file.getBytes())
                 .build();
-        
+
         // Set relationship
         metadata.setFileContent(content);
-        
+
         // Lưu metadata (cascade sẽ tự động lưu content)
         DocumentMetadata savedMetadata = documentRepository.save(metadata);
-        
+
         try {
             embeddingService.indexFile(savedMetadata);
             log.info("Đã tạo embeddings cho file: {}", savedMetadata.getFilename());
@@ -59,23 +59,23 @@ public class DocumentService {
     public byte[] downloadFile(Long id) throws IOException {
         DocumentMetadata metadata = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("File not found"));
-        
+
         if (metadata.getFileContent() == null) {
             throw new RuntimeException("File content not found");
         }
-        
+
         return metadata.getFileContent().getContent();
     }
 
     public DocumentMetadata updateFile(Long id, MultipartFile newFile) throws IOException {
         DocumentMetadata metadata = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("File not found"));
-        
+
         // Cập nhật metadata
         metadata.setFilename(newFile.getOriginalFilename());
         metadata.setFileType(newFile.getContentType());
         metadata.setSize(newFile.getSize());
-        
+
         // Cập nhật content
         if (metadata.getFileContent() == null) {
             DocumentContent content = DocumentContent.builder()
@@ -97,7 +97,7 @@ public class DocumentService {
             log.error("Lỗi khi reindex embeddings cho file {}: {}", updatedMetadata.getFilename(), e.getMessage(), e);
             // Không throw exception để không block việc update file
         }
-        
+
         return updatedMetadata;
     }
 
@@ -133,7 +133,7 @@ public class DocumentService {
                 log.error("Lỗi khi reindex file {}: {}", metadata.getFilename(), e.getMessage());
             }
         }
-        
+
         log.info("Hoàn thành reindex tất cả files");
     }
 

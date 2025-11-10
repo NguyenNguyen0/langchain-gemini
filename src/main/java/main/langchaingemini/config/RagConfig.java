@@ -9,7 +9,9 @@ import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.pgvector.PgVectorEmbeddingStore;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.tool.schema.extract.spi.DatabaseInformation;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -19,17 +21,26 @@ public class RagConfig {
 
     @Value("${langchain4j.google-ai-gemini.embedding-model.output-dimensionality:768}")
     private int outputDimension;
-    private final EmbeddingModel googleAiEmbeddingModel;
 
     @Bean
-    public EmbeddingStore<TextSegment> embeddingStore() {
+    public EmbeddingStore<TextSegment> embeddingStore(DataSourceProperties properties, DataSourceProperties dataSourceProperties) {
+        String jdbcUrl = dataSourceProperties.getUrl();
+
+        String cleanUrl = jdbcUrl.replace("jdbc:postgresql://", "").split("\\?")[0];
+        String[] parts = cleanUrl.split("/");
+        String[] hostPort = parts[0].split(":");
+
+        String host = hostPort[0];
+        int port = hostPort.length > 1 ? Integer.parseInt(hostPort[1]) : 5432;
+        String database = parts[1];
+
         return PgVectorEmbeddingStore
                 .builder()
-                .host("localhost")
-                .port(5432)
-                .database("rag_demo")
-                .user("postgres")
-                .password("root")
+                .host(host)
+                .port(port)
+                .database(database)
+                .user(dataSourceProperties.getUsername())
+                .password(dataSourceProperties.getPassword())
                 .table("langchain_store")
                 .dropTableFirst(false)
                 .createTable(true)
